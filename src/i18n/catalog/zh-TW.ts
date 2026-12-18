@@ -87,6 +87,8 @@ export const zhTW: Catalog = {
   'tab.saveEdit': '儲存',
   'files.blocked': { other: '有 {n} 個本機檔案無法開啟——請為 Better Tab Manager 開啟「允許存取檔案網址」。' },
   'files.openSettings': '開啟設定',
+  'files.blockedRow': '瀏覽器目前不允許 Better Tab Manager 開啟本機檔案。請在開啟的頁面中啟用「允許存取檔案網址」，然後再次點選這個檔案。',
+  'files.dismiss': '關閉',
 
   // history (recently deleted)
   'history.heading': '最近刪除',

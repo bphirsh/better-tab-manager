@@ -87,6 +87,8 @@ export const zhCN: Catalog = {
   'tab.saveEdit': '保存',
   'files.blocked': { other: '有 {n} 个本地文件无法打开——请为 Better Tab Manager 开启“允许访问文件网址”。' },
   'files.openSettings': '打开设置',
+  'files.blockedRow': '浏览器暂不允许 Better Tab Manager 打开本地文件。请在打开的页面中开启“允许访问文件网址”，然后再次点击此文件。',
+  'files.dismiss': '关闭',
 
   // history (recently deleted)
   'history.heading': '最近删除',

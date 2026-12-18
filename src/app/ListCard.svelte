@@ -327,14 +327,35 @@
     toast(t('card.toastCopiedMarkdown'))
   }
 
+  // the local-file row whose "can't open" explanation is showing
+  let blockedId = $state<string | null>(null)
+  let wobble = $state(0)
+
+  // once the user has turned file access on (and come back), the note has done its job
+  $effect(() => {
+    if (!blockedId) return
+    const recheck = async () => {
+      if (document.visibilityState === 'visible' && (await canOpenFileUrls())) blockedId = null
+    }
+    window.addEventListener('focus', recheck)
+    document.addEventListener('visibilitychange', recheck)
+    return () => {
+      window.removeEventListener('focus', recheck)
+      document.removeEventListener('visibilitychange', recheck)
+    }
+  })
+
   const openTab = async (index: number, keep = false) => {
     const tab = list.tabs[index]
     if (!tab) return
     // local files need "Allow access to file URLs"; say so instead of failing silently
+    // (shake the row and explain underneath it, rather than a toast far away)
     if (isFileUrl(tab.url) && !(await canOpenFileUrls())) {
-      showFileAccessToast(1)
+      blockedId = tabItems[index]?.id ?? null
+      wobble++
       return
     }
+    blockedId = null
     // single tabs follow the same "Open tabs in" setting as list restores
     let createdId: number | undefined
     let createdWindowId: number | undefined
@@ -639,6 +660,9 @@
             onRemove={() => removeTab(index)}
             onRemoveSelection={removeSelected}
             onEdit={title => editTab(index, title)}
+            blocked={blockedId === item.id}
+            wobble={blockedId === item.id ? wobble : 0}
+            onDismissBlocked={() => (blockedId = null)}
           />
         </div>
       {/each}

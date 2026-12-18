@@ -87,6 +87,8 @@ export const es: Catalog = {
   'tab.saveEdit': 'Guardar',
   'files.blocked': { one: 'No se pudo abrir un archivo local: activa «Permitir acceso a las URL de archivo» para Better Tab Manager.', other: 'No se pudieron abrir {n} archivos locales: activa «Permitir acceso a las URL de archivo» para Better Tab Manager.' },
   'files.openSettings': 'Abrir ajustes',
+  'files.blockedRow': 'Tu navegador aún no permite que Better Tab Manager abra archivos locales. En la página que se abre, activa «Permitir acceso a las URL de archivo» y vuelve a hacer clic en este archivo.',
+  'files.dismiss': 'Cerrar',
 
   // history (recently deleted)
   'history.heading': 'Eliminados recientemente',

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { slide } from 'svelte/transition'
+  import { openFileAccessSettings } from '../core/file-urls'
   import type { TabItem } from '../core/types'
   import type { Options } from '../core/options'
   import { GROUP_COLORS } from '../ui/colors'
@@ -27,6 +29,9 @@
     onRemove,
     onRemoveSelection = () => {},
     onEdit = () => {},
+    blocked = false,
+    wobble = 0,
+    onDismissBlocked = () => {},
   }: {
     tab: TabItem
     listId?: string
@@ -42,7 +47,24 @@
     onRemoveSelection?: () => void
     /** Commit a rename of this link's title. */
     onEdit?: (title: string) => void
+    /** This local file couldn't open: show the explanation under the row. */
+    blocked?: boolean
+    /** Bumped on every blocked click; each new value shakes the row once. */
+    wobble?: number
+    onDismissBlocked?: () => void
   } = $props()
+
+  // --- blocked local file: shake the row and explain underneath ---
+  let rowEl: HTMLElement | undefined = $state()
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+  $effect(() => {
+    if (!wobble || !rowEl || reducedMotion.matches) return
+    rowEl.animate(
+      [0, -6, 6, -5, 4, -2, 0].map(x => ({ transform: `translateX(${x}px)` })),
+      { duration: 420, easing: 'ease-in-out' },
+    )
+  })
 
   let faviconFailed = $state(false)
 
@@ -131,8 +153,10 @@
   </div>
 {:else}
   <div
+    bind:this={rowEl}
     class="row"
     class:selected
+    class:blocked
     role="button"
     tabindex="0"
     onpointerdown={onPointerDown}
@@ -195,6 +219,18 @@
     >
       <Icon name="x" size={13} />
     </button>
+  </div>
+{/if}
+
+{#if blocked}
+  <div class="blocked-note" role="alert" transition:slide={{ duration: 160 }}>
+    <p>{t('files.blockedRow')}</p>
+    <div class="blocked-actions">
+      <button class="blocked-btn" onclick={() => void openFileAccessSettings()}>{t('files.openSettings')}</button>
+      <button class="icon-act dismiss" title={t('files.dismiss')} aria-label={t('files.dismiss')} onclick={onDismissBlocked}>
+        <Icon name="x" size={13} />
+      </button>
+    </div>
   </div>
 {/if}
 
@@ -349,6 +385,56 @@
 
   .icon-act:hover {
     color: var(--accent);
+  }
+
+  .row.blocked,
+  .row.blocked:hover {
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+  }
+
+  .blocked-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 2px 0 6px 34px;
+    padding: 8px 8px 8px 12px;
+    border-left: 2px solid var(--danger);
+    border-radius: 0 7px 7px 0;
+    background: var(--surface-2);
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+
+  .blocked-note p {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .blocked-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .blocked-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .blocked-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .icon-act.dismiss {
+    visibility: visible;
   }
 
   .edit-input {
