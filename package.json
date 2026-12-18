@@ -1,6 +1,6 @@
 {
   "name": "better-tab-manager",
-  "version": "2.4.3",
+  "version": "2.4.4",
   "description": "Store and restore your tabs in one click — a fast, private tab manager.",
   "private": true,
   "type": "module",

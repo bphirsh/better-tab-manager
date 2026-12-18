@@ -5,6 +5,11 @@
  * tabs.create / windows.create reject ("Cannot navigate to a file URL without
  * local file access"), so every open path checks first and degrades gracefully
  * instead of silently doing nothing.
+ *
+ * Chrome only shows that toggle for an extension that mentions file:// in its
+ * host permissions, so the manifest lists "file:///*" under
+ * optional_host_permissions. It is never requested and adds no install
+ * warning; it exists only to make the toggle appear for store installs.
  */
 
 export const isFileUrl = (url: string) => url.startsWith('file:')
